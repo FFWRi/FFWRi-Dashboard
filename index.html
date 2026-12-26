@@ -738,7 +738,7 @@
         <input type="hidden" id="g26Id" />
 
         <p id="g26MemberRequirementHint" class="hint hidden" style="margin-bottom: 12px;">
-          Für eine Aktualisierung sind zwingend ein <strong>neues Untersuchungsdatum</strong> sowie das Hochladen einer <strong>neuen G26-Bescheinigung</strong> erforderlich.
+          Für eine Aktualisierung sind zwingend ein <strong>neues Untersuchungsdatum</strong>, das Hochladen einer <strong>neuen G26-Bescheinigung</strong> sowie die Bestätigung der Ablage im AGT-Ordner erforderlich.
         </p>
 
         <div class="grid">
@@ -777,6 +777,13 @@
         <div style="margin-top: 14px;">
           <label for="g26Notizen">Notizen</label>
           <textarea id="g26Notizen" placeholder="Optionale Hinweise..."></textarea>
+        </div>
+
+        <div id="g26AgtConfirmGroup" class="box-soft hidden" style="margin-top: 14px;">
+          <label style="display: flex; align-items: flex-start; gap: 8px; font-weight: 600; cursor: pointer; margin-bottom: 0;">
+            <input id="g26AgtConfirmCheckbox" type="checkbox" style="width: auto; margin-top: 3px;" />
+            <span>Original-Bescheinigung in AGT-Ordner abgeheftet</span>
+          </label>
         </div>
 
         <div id="g26ModalMsg" class="msg"></div>
@@ -961,7 +968,7 @@
 
   <script>
     // ================= KONFIGURATION =================
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxIKUebMO-nz3E-fkXUkri5JM09kARNc5xaih8jmN5hRub3sEltkBWmS1bWTUJllg5w/exec";
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzm3Edz1NJ9I0gxCBXwEliQkf3blTaju3uF8YkSqKp1Xfm_FA1JyPB_QsOGs0fLs6z1/exec";
     // =================================================
 
     const urlParams = new URLSearchParams(window.location.search);
@@ -1041,6 +1048,8 @@
       g26FileLabel: document.getElementById("g26FileLabel"),
       g26File: document.getElementById("g26File"),
       g26Notizen: document.getElementById("g26Notizen"),
+      g26AgtConfirmGroup: document.getElementById("g26AgtConfirmGroup"),
+      g26AgtConfirmCheckbox: document.getElementById("g26AgtConfirmCheckbox"),
       g26ModalMsg: document.getElementById("g26ModalMsg"),
       g26SaveBtn: document.getElementById("g26SaveBtn"),
       g26Table: document.getElementById("g26Table"),
@@ -1203,14 +1212,16 @@
       const altesDatum = normalizeIsoDateClient(entry && entry.letzteG26 ? entry.letzteG26 : "");
       const hatDatei = Boolean(el.g26File && el.g26File.files && el.g26File.files.length > 0);
       const datumGeaendert = Boolean(neuesDatum && neuesDatum !== altesDatum);
+      const hatAgtBestaetigung = Boolean(el.g26AgtConfirmCheckbox && el.g26AgtConfirmCheckbox.checked);
 
-      if (!datumGeaendert || !hatDatei) {
+      if (!datumGeaendert || !hatDatei || !hatAgtBestaetigung) {
         const fehlend = [];
         if (!datumGeaendert) fehlend.push("ein neues Untersuchungsdatum eingetragen");
         if (!hatDatei) fehlend.push("eine neue G26-Bescheinigung hochgeladen");
+        if (!hatAgtBestaetigung) fehlend.push("bestätigt, dass die Original-Bescheinigung im AGT-Ordner abgeheftet wurde");
         return {
           ok: false,
-          message: `Aktualisierung nicht möglich: Bitte ${fehlend.join(" und ")} haben.`
+          message: `Aktualisierung nicht möglich: Bitte ${fehlend.join(", ")} haben.`
         };
       }
       return { ok: true, message: "" };
@@ -1515,6 +1526,10 @@
         ? "Bescheinigung hochladen (PDF/Bild, optional)"
         : "Neue Bescheinigung hochladen (PDF/Bild, Pflicht)";
       el.g26File.required = !isAdmin;
+
+      el.g26AgtConfirmGroup.classList.toggle("hidden", isAdmin);
+      el.g26AgtConfirmCheckbox.required = !isAdmin;
+      el.g26AgtConfirmCheckbox.checked = false;
 
       if (entry) {
         const nameText = anzeigenName(entry.name);
@@ -2141,6 +2156,7 @@
       clearMsg(el.g26ModalMsg);
       clearMsg(el.dashMsg);
 
+      const isAdmin = Boolean(state.auth && state.auth.role === "admin");
       const entry =
         state.daten.find((item) => item.id === el.g26Id.value.trim()) || state.activeG26Entry;
       const check = validateMemberG26Update_(entry);
@@ -2163,6 +2179,7 @@
           untersuchungDatum: el.g26UntersuchungDatum.value,
           geburtsdatum: el.g26Geburtsdatum.value,
           notizen: el.g26Notizen.value,
+          agtOrdnerAbgeheftet: !isAdmin ? Boolean(el.g26AgtConfirmCheckbox.checked) : true,
           ...(fileData || {})
         };
 
