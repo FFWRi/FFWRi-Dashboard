@@ -247,6 +247,18 @@
       user-select: none;
     }
 
+    .member-g26-view #g26Table col:nth-child(6),
+    .member-g26-view #g26Table th:nth-child(6),
+    .member-g26-view #g26Table td:nth-child(6) {
+      display: none;
+    }
+
+    .non-admin-wartung-view #wartungTable col:nth-child(6),
+    .non-admin-wartung-view #wartungTable th:nth-child(6),
+    .non-admin-wartung-view #wartungTable td:nth-child(6) {
+      display: none;
+    }
+
     .th-sort-btn {
       display: inline-flex;
       align-items: flex-start;
@@ -1659,13 +1671,15 @@
 
     function renderG26Table() {
       const isAdmin = state.auth && state.auth.role === "admin";
+      el.g26Panel.classList.toggle("member-g26-view", !isAdmin);
       el.openNewG26Btn.classList.toggle("hidden", !isAdmin);
       el.openMemberG26Btn.classList.toggle("hidden", isAdmin || !state.daten || !state.daten[0]);
 
       updateSortIndicators_(el.g26Table, "g26");
 
+      const emptyColSpan = isAdmin ? "8" : "7";
       if (!state.daten || state.daten.length === 0) {
-        el.g26TableBody.innerHTML = '<tr><td colspan="8">Keine Datensätze vorhanden.</td></tr>';
+        el.g26TableBody.innerHTML = `<tr><td colspan="${emptyColSpan}">Keine Datensätze vorhanden.</td></tr>`;
         el.g26MobileCards.innerHTML = '<div class="hint">Keine Datensätze vorhanden.</div>';
         return;
       }
@@ -1712,6 +1726,9 @@
             ? `<a href="${escapeHtml(row.befundLink)}" target="_blank" rel="noopener">Öffnen</a>`
             : "-";
           const erinnerungHtml = [row.erinnert60T, row.gemeldet14T].filter(Boolean).join(" · ") || "-";
+          const erinnerungRowHtml = isAdmin
+            ? `<div class="m-card-row"><span>Erinnerungen</span><span>${escapeHtml(erinnerungHtml)}</span></div>`
+            : "";
           const notesHtml = row.notizen
             ? `<div class="m-card-notes"><strong>Notizen:</strong> ${escapeHtml(row.notizen)}</div>`
             : "";
@@ -1729,7 +1746,7 @@
                 <div class="m-card-row"><span>Ablauf</span><strong>${formatDateDE(row.ablaufG26)}</strong></div>
                 <div class="m-card-row"><span>Letzte G26</span><span>${formatDateDE(row.letzteG26)} (${escapeHtml(String(row.fristJahre || 3))} J.)</span></div>
                 <div class="m-card-row"><span>Bescheinigung</span><span>${linkHtml}</span></div>
-                <div class="m-card-row"><span>Erinnerungen</span><span>${escapeHtml(erinnerungHtml)}</span></div>
+                ${erinnerungRowHtml}
               </div>
               ${notesHtml}
               <div class="m-card-actions">
@@ -1751,6 +1768,7 @@
 
     function renderWartungTable() {
       const isAdmin = state.auth && state.auth.role === "admin";
+      el.wartungPanel.classList.toggle("non-admin-wartung-view", !isAdmin);
       el.openNewWartungBtn.classList.toggle("hidden", !isAdmin);
       el.wartungTableTitle.textContent = isAdmin
         ? "Gerätewartung – Übersicht"
@@ -1758,8 +1776,9 @@
 
       updateSortIndicators_(el.wartungTable, "wartung");
 
+      const emptyColSpan = isAdmin ? "8" : "7";
       if (!state.wartungDaten || state.wartungDaten.length === 0) {
-        el.wartungTableBody.innerHTML = '<tr><td colspan="8">Keine Wartungseinträge vorhanden.</td></tr>';
+        el.wartungTableBody.innerHTML = `<tr><td colspan="${emptyColSpan}">Keine Wartungseinträge vorhanden.</td></tr>`;
         el.wartungMobileCards.innerHTML = '<div class="hint">Keine Wartungseinträge vorhanden.</div>';
         return;
       }
@@ -1799,6 +1818,9 @@
         .map((row) => {
           const zustaendig = anzeigenName(String(row.zustaendigePerson || "").trim()) || "Wehrführung";
           const meldungen = [row.erinnert20T, row.gemeldet7T].filter(Boolean).join(" · ") || "-";
+          const meldungenRowHtml = isAdmin
+            ? `<div class="m-card-row"><span>Meldungen</span><span>${escapeHtml(meldungen)}</span></div>`
+            : "";
           const anleitungLink = row.anleitungLink
             ? `<div style="margin-top:4px;"><a href="${escapeHtml(row.anleitungLink)}" target="_blank" rel="noopener">Anleitung öffnen</a></div>`
             : "";
@@ -1819,7 +1841,7 @@
                 <div class="m-card-row"><span>Nächste Fälligkeit</span><strong>${formatDateDE(row.naechsteFaelligkeit)}</strong></div>
                 <div class="m-card-row"><span>Letzte Prüfung</span><span>${formatDateDE(row.letztePruefung)} (${escapeHtml(String(row.intervallMonate))} Mon.)</span></div>
                 <div class="m-card-row"><span>Zuständig</span><span>${escapeHtml(zustaendig)}</span></div>
-                <div class="m-card-row"><span>Meldungen</span><span>${escapeHtml(meldungen)}</span></div>
+                ${meldungenRowHtml}
               </div>
               ${notesHtml}
               <div class="m-card-actions">
