@@ -1,0 +1,2045 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FFW Rittersdorf</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --text: #1b222c;
+      --muted: #5c6776;
+      --border: #d9e0e8;
+      --primary: #b91c1c;
+      --primary-hover: #991b1b;
+      --ok-bg: #ecfdf5;
+      --ok-text: #065f46;
+      --warn-bg: #fffbeb;
+      --warn-text: #92400e;
+      --bad-bg: #fef2f2;
+      --bad-text: #991b1b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    header {
+      background: var(--text);
+      color: #fff;
+      padding: 16px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .header-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.9rem;
+    }
+
+    .container {
+      max-width: 1220px;
+      margin: 24px auto;
+      padding: 0 16px 40px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .card-header h2 {
+      margin: 0;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 1.1rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      background: #fff;
+    }
+
+    input[readonly], textarea[readonly] {
+      background: #f8fafc;
+      color: var(--muted);
+    }
+
+    textarea {
+      min-height: 70px;
+      resize: vertical;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    button {
+      border: none;
+      border-radius: 7px;
+      padding: 10px 16px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: #e5e9ef;
+      color: var(--text);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #d5dce5;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .msg {
+      margin-top: 14px;
+      padding: 11px 14px;
+      border-radius: 7px;
+      font-size: 0.9rem;
+      display: none;
+      white-space: pre-line;
+    }
+
+    .msg.info {
+      display: block;
+      background: #eff6ff;
+      color: #1e40af;
+      border: 1px solid #bfdbfe;
+    }
+
+    .msg.ok {
+      display: block;
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border: 1px solid #a7f3d0;
+    }
+
+    .msg.err {
+      display: block;
+      background: var(--bad-bg);
+      color: var(--bad-text);
+      border: 1px solid #fecaca;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: normal;
+      line-height: 1.25;
+    }
+
+    .badge.ok {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+    }
+
+    .badge.warn {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+    }
+
+    .badge.bad {
+      background: var(--bad-bg);
+      color: var(--bad-text);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table.resizable-table {
+      width: 100%;
+      min-width: 820px;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 0.9rem;
+    }
+
+    table.resizable-table th,
+    table.resizable-table td {
+      position: relative;
+      text-align: left;
+      padding: 10px 12px 10px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      white-space: normal;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+
+    table.resizable-table th {
+      background: #f8fafc;
+      font-weight: 700;
+      user-select: none;
+    }
+
+    .th-sort-btn {
+      display: inline-flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 6px;
+      width: 100%;
+      padding: 0;
+      margin: 0;
+      background: transparent;
+      color: inherit;
+      font-size: inherit;
+      font-weight: 700;
+      text-align: left;
+      border-radius: 0;
+    }
+
+    .th-sort-btn:hover {
+      color: var(--primary);
+    }
+
+    .sort-indicator {
+      flex: 0 0 auto;
+      font-size: 0.75rem;
+      opacity: 0.7;
+      margin-top: 2px;
+    }
+
+    .th-label-plain {
+      display: block;
+      font-weight: 700;
+    }
+
+    .col-resizer {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 7px;
+      height: 100%;
+      cursor: col-resize;
+      z-index: 2;
+    }
+
+    .col-resizer:hover,
+    .col-resizer.resizing {
+      background: rgba(185, 28, 28, 0.35);
+    }
+
+    body.is-resizing-col {
+      cursor: col-resize !important;
+      user-select: none !important;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .hint {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .box-soft {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-top: 14px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.modal-top {
+      z-index: 1100;
+    }
+
+    .modal-dialog {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 780px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 22px 24px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-dialog.narrow {
+      max-width: 540px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-header h2 {
+      margin: 0;
+    }
+
+    .modal-close {
+      background: transparent;
+      color: var(--muted);
+      font-size: 1.5rem;
+      line-height: 1;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .modal-close:hover {
+      background: #eef2f6;
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>FFW Rittersdorf</h1>
+    <div class="header-meta">
+      <span id="userInfo" class="hidden"></span>
+      <button id="logoutBtn" class="btn-secondary hidden" type="button">Abmelden</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- LOGIN-BEREICH -->
+    <section id="loginCard" class="card">
+      <h2>Anmeldung mit Einmal-Code</h2>
+      <p id="loginIntroHint" class="hint">
+        Gib deine im System hinterlegte E-Mail-Adresse ein, fordere einen 6-stelligen Code an und melde dich damit an.
+      </p>
+
+      <form id="loginForm">
+        <div class="grid">
+          <div>
+            <label for="loginEmail">E-Mail-Adresse</label>
+            <input
+              id="loginEmail"
+              name="email"
+              type="email"
+              autocomplete="email"
+              placeholder="name@beispiel.de"
+              required
+            />
+          </div>
+          <div>
+            <label for="loginCode">Einmal-Code (6-stellig)</label>
+            <input
+              id="loginCode"
+              name="code"
+              type="text"
+              inputmode="numeric"
+              maxlength="6"
+              placeholder="123456"
+            />
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button id="requestCodeBtn" class="btn-secondary" type="button">Code anfordern</button>
+          <button id="loginSubmitBtn" class="btn-primary" type="submit">Anmelden</button>
+        </div>
+      </form>
+
+      <div id="authMsg" class="msg"></div>
+    </section>
+
+    <!-- DASHBOARD-BEREICH -->
+    <section id="dashboardSection" class="hidden">
+      <div id="adminTabs" class="tabs hidden">
+        <button id="tabG26Btn" class="btn-primary" type="button">AGT G26</button>
+        <button id="tabWartungBtn" class="btn-secondary" type="button">Gerätewartung</button>
+        <button id="tabTermineBtn" class="btn-secondary" type="button">Sonstige Termine / Fristen</button>
+      </div>
+
+      <div id="dashMsg" class="msg"></div>
+
+      <!-- G26 ANSICHT -->
+      <div id="g26Panel">
+        <div class="card">
+          <div class="card-header">
+            <h2>G26-Übersicht</h2>
+            <div class="btn-row" style="margin-top: 0;">
+              <button id="openNewG26Btn" class="btn-primary hidden" type="button">+ Neues Mitglied / G26 anlegen</button>
+              <button id="openMemberG26Btn" class="btn-primary hidden" type="button">G26-Eintrag bearbeiten</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table id="g26Table" class="resizable-table">
+              <colgroup>
+                <col style="width: 22%;" />
+                <col style="width: 14%;" />
+                <col style="width: 11%;" />
+                <col style="width: 12%;" />
+                <col style="width: 10%;" />
+                <col style="width: 11%;" />
+                <col style="width: 11%;" />
+                <col style="width: 9%;" />
+              </colgroup>
+              <thead>
+                <tr>
+                  <th data-sort-table="g26" data-sort-key="name">Name &amp; E-Mail</th>
+                  <th data-sort-table="g26" data-sort-key="letzteG26">Letzte G26 &amp; Frist</th>
+                  <th data-sort-table="g26" data-sort-key="ablaufG26">Ablauf</th>
+                  <th data-sort-table="g26" data-sort-key="ablaufRest">Status</th>
+                  <th data-sort-table="g26" data-sort-key="befundLink">Bescheinigung</th>
+                  <th data-sort-table="g26" data-sort-key="erinnerungen">Erinnerungen</th>
+                  <th data-sort-table="g26" data-sort-key="notizen">Notizen</th>
+                  <th data-no-sort="true">Aktion</th>
+                </tr>
+              </thead>
+              <tbody id="g26TableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- WARTUNG ANSICHT -->
+      <div id="wartungPanel" class="hidden">
+        <div class="card">
+          <div class="card-header">
+            <h2 id="wartungTableTitle">Gerätewartung – Übersicht</h2>
+            <div class="btn-row" style="margin-top: 0;">
+              <button id="openNewWartungBtn" class="btn-primary hidden" type="button">+ Wartung anlegen</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table id="wartungTable" class="resizable-table">
+              <colgroup>
+                <col style="width: 22%;" />
+                <col style="width: 12%;" />
+                <col style="width: 12%;" />
+                <col style="width: 12%;" />
+                <col style="width: 12%;" />
+                <col style="width: 10%;" />
+                <col style="width: 11%;" />
+                <col style="width: 9%;" />
+              </colgroup>
+              <thead>
+                <tr>
+                  <th data-sort-table="wartung" data-sort-key="geraetArt">Gerät / Fahrzeug &amp; Wartungsarbeit</th>
+                  <th data-sort-table="wartung" data-sort-key="letztePruefung">Letzte Prüfung &amp; Intervall</th>
+                  <th data-sort-table="wartung" data-sort-key="naechsteFaelligkeit">Nächste Fälligkeit</th>
+                  <th data-sort-table="wartung" data-sort-key="faelligRest">Status</th>
+                  <th data-sort-table="wartung" data-sort-key="zustaendigePerson">Zuständig</th>
+                  <th data-sort-table="wartung" data-sort-key="meldungen">Meldungen</th>
+                  <th data-sort-table="wartung" data-sort-key="notizenAnleitung">Notizen &amp; Anleitung</th>
+                  <th data-no-sort="true">Aktion</th>
+                </tr>
+              </thead>
+              <tbody id="wartungTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SONSTIGE TERMINE / FRISTEN ANSICHT -->
+      <div id="terminePanel" class="hidden">
+        <div class="card">
+          <div class="card-header">
+            <h2>Sonstige Termine / Fristen</h2>
+            <div class="btn-row" style="margin-top: 0;">
+              <button id="openNewTerminBtn" class="btn-primary hidden" type="button">+ Termin / Frist anlegen</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table id="termineTable" class="resizable-table">
+              <colgroup>
+                <col style="width: 24%;" />
+                <col style="width: 13%;" />
+                <col style="width: 13%;" />
+                <col style="width: 15%;" />
+                <col style="width: 26%;" />
+                <col style="width: 9%;" />
+              </colgroup>
+              <thead>
+                <tr>
+                  <th data-sort-table="termine" data-sort-key="titel">Termin / Frist</th>
+                  <th data-sort-table="termine" data-sort-key="faelligAm">Fällig am</th>
+                  <th data-sort-table="termine" data-sort-key="faelligRest">Status</th>
+                  <th data-sort-table="termine" data-sort-key="zustaendig">Zuständig</th>
+                  <th data-sort-table="termine" data-sort-key="notizen">Notizen</th>
+                  <th data-no-sort="true">Aktion</th>
+                </tr>
+              </thead>
+              <tbody id="termineTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- G26 POP-UP / MODAL -->
+  <div id="g26Modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="g26FormTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="g26FormTitle">G26 bearbeiten</h2>
+        <button id="closeG26ModalBtn" class="modal-close" type="button" aria-label="Schließen">&times;</button>
+      </div>
+
+      <form id="g26Form">
+        <input type="hidden" id="g26Id" />
+
+        <p id="g26MemberRequirementHint" class="hint hidden" style="margin-bottom: 12px;">
+          Für eine Aktualisierung sind zwingend ein <strong>neues Untersuchungsdatum</strong> sowie das Hochladen einer <strong>neuen G26-Bescheinigung</strong> erforderlich.
+        </p>
+
+        <div class="grid">
+          <div id="g26NameGroup">
+            <label for="g26Name">Name</label>
+            <input id="g26Name" type="text" placeholder="Vor- und Nachname" />
+          </div>
+
+          <div>
+            <label for="g26Email">E-Mail-Adresse(n)</label>
+            <input
+              id="g26Email"
+              type="text"
+              placeholder="mail1@beispiel.de, mail2@beispiel.de"
+              required
+            />
+            <div class="hint">Mehrere Adressen mit Komma oder Semikolon trennen.</div>
+          </div>
+
+          <div>
+            <label for="g26UntersuchungDatum">Letzte Untersuchung (Datum)</label>
+            <input id="g26UntersuchungDatum" type="date" required />
+          </div>
+
+          <div class="hidden">
+            <label for="g26Geburtsdatum">Geburtsdatum (optional, für 1-/3-Jahres-Frist)</label>
+            <input id="g26Geburtsdatum" type="date" />
+          </div>
+
+          <div>
+            <label id="g26FileLabel" for="g26File">Bescheinigung hochladen (PDF/Bild, optional)</label>
+            <input id="g26File" type="file" accept=".pdf,image/*" />
+          </div>
+        </div>
+
+        <div style="margin-top: 14px;">
+          <label for="g26Notizen">Notizen</label>
+          <textarea id="g26Notizen" placeholder="Optionale Hinweise..."></textarea>
+        </div>
+
+        <div id="g26ModalMsg" class="msg"></div>
+
+        <div class="btn-row">
+          <button id="g26SaveBtn" class="btn-primary" type="submit">Speichern</button>
+          <button id="cancelG26ModalBtn" class="btn-secondary" type="button">Abbrechen</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- WARTUNG BEARBEITEN POP-UP / MODAL -->
+  <div id="wartungModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="wartungFormTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="wartungFormTitle">Wartungseintrag anlegen / bearbeiten</h2>
+        <button id="closeWartungModalBtn" class="modal-close" type="button" aria-label="Schließen">&times;</button>
+      </div>
+
+      <form id="wartungForm">
+        <input type="hidden" id="wartungId" />
+        <p id="wartungAuftragInfo" class="hint hidden" style="margin-bottom: 12px;"></p>
+
+        <div class="grid">
+          <div id="wartungGeraetGroup">
+            <label for="wartungGeraet">Gerät / Fahrzeug</label>
+            <input id="wartungGeraet" type="text" placeholder="z. B. HLF 20 oder Pressluftatmer 1" required />
+          </div>
+
+          <div id="wartungArtGroup">
+            <label for="wartungArt">Wartungsarbeit / Prüfung</label>
+            <input id="wartungArt" type="text" placeholder="z. B. Jahresprüfung / Dichtheitsprüfung" required />
+          </div>
+
+          <div>
+            <label id="wartungLetztePruefungLabel" for="wartungLetztePruefung">Letzte Prüfung</label>
+            <input id="wartungLetztePruefung" type="date" required />
+          </div>
+
+          <div id="wartungIntervallGroup">
+            <label for="wartungIntervall">Intervall (Monate)</label>
+            <input id="wartungIntervall" type="number" min="1" value="24" required />
+          </div>
+
+          <div>
+            <label for="wartungFile">Prüfprotokoll hochladen (optional)</label>
+            <input id="wartungFile" type="file" accept=".pdf,image/*" />
+          </div>
+        </div>
+
+        <div id="wartungAnleitungBox" class="box-soft">
+          <div id="wartungAnleitungUploadRow">
+            <label for="wartungAnleitungFile">Anleitung / Dokument hinterlegen (optional)</label>
+            <input id="wartungAnleitungFile" type="file" accept=".pdf,image/*,.doc,.docx" />
+            <div style="margin-top: 8px;">
+              <label for="wartungAnleitungLink">Oder Link zu Anleitung / Dokument (optional)</label>
+              <input id="wartungAnleitungLink" type="url" placeholder="https://..." />
+            </div>
+          </div>
+          <div id="wartungAktuelleAnleitung" class="hint"></div>
+        </div>
+
+        <div id="wartungDauerNotizenGroup" style="margin-top: 14px;">
+          <label for="wartungNotizen">Notizen</label>
+          <textarea id="wartungNotizen" placeholder="Optionale Notizen oder Hinweise zur Durchführung..."></textarea>
+        </div>
+
+        <div id="wartungTemporaereNotizGroup" class="hidden" style="margin-top: 14px;">
+          <label for="wartungTemporaereNotiz">Vorübergehende Notiz für die Wehrführung (optional)</label>
+          <textarea
+            id="wartungTemporaereNotiz"
+            placeholder="Nur falls etwas Besonderes war – wird direkt an die Wehrführung gesendet und nicht dauerhaft im Dashboard gespeichert."
+          ></textarea>
+        </div>
+
+        <div id="wartungAnVgGroup" style="margin-top: 14px;">
+          <label style="display: flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer;">
+            <input id="wartungAnVgMelden" type="checkbox" style="width: auto;" />
+            Button „An VG senden“ anzeigen (meldepflichtig)
+          </label>
+        </div>
+
+        <div class="btn-row">
+          <button id="wartungSaveBtn" class="btn-primary" type="submit">Wartung speichern</button>
+          <button id="openForwardModalBtn" class="btn-secondary hidden" type="button">Auftrag weiterleiten</button>
+          <button id="sendToVgBtn" class="btn-secondary hidden" type="button">An VG senden</button>
+          <button id="cancelWartungModalBtn" class="btn-secondary" type="button">Abbrechen</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- SONSTIGE TERMINE / FRISTEN POP-UP / MODAL -->
+  <div id="terminModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="terminFormTitle">
+    <div class="modal-dialog narrow">
+      <div class="modal-header">
+        <h2 id="terminFormTitle">Termin / Frist anlegen</h2>
+        <button id="closeTerminModalBtn" class="modal-close" type="button" aria-label="Schließen">&times;</button>
+      </div>
+
+      <form id="terminForm">
+        <input type="hidden" id="terminId" />
+
+        <div style="margin-bottom: 12px;">
+          <label for="terminTitel">Bezeichnung / Termin / Frist</label>
+          <input id="terminTitel" type="text" placeholder="z. B. Einsatzkleidung prüfen oder VG-Bericht" required />
+        </div>
+
+        <div class="grid" style="margin-bottom: 12px;">
+          <div>
+            <label for="terminDatum">Fällig am</label>
+            <input id="terminDatum" type="date" required />
+          </div>
+          <div>
+            <label for="terminZustaendig">Zuständig</label>
+            <input id="terminZustaendig" type="text" list="personenDatalist" placeholder="Name oder Wehrführung" />
+          </div>
+        </div>
+
+        <div>
+          <label for="terminNotizen">Notizen</label>
+          <textarea id="terminNotizen" placeholder="Optionale Hinweise..."></textarea>
+        </div>
+
+        <div class="btn-row">
+          <button id="terminSaveBtn" class="btn-primary" type="submit">Speichern</button>
+          <button id="cancelTerminModalBtn" class="btn-secondary" type="button">Abbrechen</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- WARTUNG WEITERLEITEN POP-UP / MODAL -->
+  <div id="weiterleitungModal" class="modal-backdrop modal-top hidden" role="dialog" aria-modal="true" aria-labelledby="weiterleitungTitle">
+    <div class="modal-dialog narrow">
+      <div class="modal-header">
+        <h2 id="weiterleitungTitle">Wartungsauftrag weiterleiten</h2>
+        <button id="closeWeiterleitungBtn" class="modal-close" type="button" aria-label="Schließen">&times;</button>
+      </div>
+
+      <form id="weiterleitungForm">
+        <input type="hidden" id="forwardWartungId" />
+        <p id="forwardEintragInfo" class="hint" style="margin-bottom: 12px;"></p>
+
+        <div style="margin-bottom: 12px;">
+          <label for="forwardPerson">Zuständige Person</label>
+          <input
+            id="forwardPerson"
+            type="text"
+            list="personenDatalist"
+            placeholder="Name auswählen oder eintippen..."
+            required
+          />
+          <datalist id="personenDatalist"></datalist>
+        </div>
+
+        <div style="margin-bottom: 12px;">
+          <label for="forwardEmail">E-Mail-Adresse(n) für Auftrag</label>
+          <input id="forwardEmail" type="text" placeholder="Wird automatisch ausgefüllt..." required />
+          <div class="hint">Wird anhand der gewählten Person automatisch ausgefüllt (bei Bedarf anpassbar).</div>
+        </div>
+
+        <div style="margin-bottom: 12px;">
+          <label for="forwardErledigenBis">Erledigen bis (optional)</label>
+          <input id="forwardErledigenBis" type="date" />
+          <div class="hint">Erscheint in der Auftrags-E-Mail unter „Bitte erledigen bis:“.</div>
+        </div>
+
+        <div>
+          <label for="forwardHinweis">Auftragshinweis (optional)</label>
+          <textarea id="forwardHinweis" placeholder="Zusätzliche Anweisung für die Erledigung..."></textarea>
+        </div>
+
+        <div class="btn-row">
+          <button id="forwardSubmitBtn" class="btn-primary" type="submit">Auftrag senden</button>
+          <button id="cancelWeiterleitungBtn" class="btn-secondary" type="button">Abbrechen</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // ================= KONFIGURATION =================
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxIKUebMO-nz3E-fkXUkri5JM09kARNc5xaih8jmN5hRub3sEltkBWmS1bWTUJllg5w/exec";
+    // =================================================
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const urlWartungId = (urlParams.get("wartungId") || "").trim();
+    const urlTaskToken = (urlParams.get("taskToken") || "").trim();
+
+    const state = {
+      authEmail: "",
+      authCode: "",
+      auth: null,
+      daten: [],
+      wartungDaten: [],
+      termineDaten: [],
+      personenListe: [],
+      activeWartungEntry: null,
+      activeG26Entry: null,
+      sort: {
+        wartung: { key: "naechsteFaelligkeit", dir: "asc" },
+        g26: { key: "ablaufG26", dir: "asc" },
+        termine: { key: "faelligAm", dir: "asc" }
+      }
+    };
+
+    const el = {
+      userInfo: document.getElementById("userInfo"),
+      logoutBtn: document.getElementById("logoutBtn"),
+      loginCard: document.getElementById("loginCard"),
+      loginIntroHint: document.getElementById("loginIntroHint"),
+      loginForm: document.getElementById("loginForm"),
+      loginEmail: document.getElementById("loginEmail"),
+      loginCode: document.getElementById("loginCode"),
+      requestCodeBtn: document.getElementById("requestCodeBtn"),
+      loginSubmitBtn: document.getElementById("loginSubmitBtn"),
+      authMsg: document.getElementById("authMsg"),
+      dashboardSection: document.getElementById("dashboardSection"),
+      adminTabs: document.getElementById("adminTabs"),
+      tabG26Btn: document.getElementById("tabG26Btn"),
+      tabWartungBtn: document.getElementById("tabWartungBtn"),
+      tabTermineBtn: document.getElementById("tabTermineBtn"),
+      dashMsg: document.getElementById("dashMsg"),
+      g26Panel: document.getElementById("g26Panel"),
+      openNewG26Btn: document.getElementById("openNewG26Btn"),
+      openMemberG26Btn: document.getElementById("openMemberG26Btn"),
+      wartungPanel: document.getElementById("wartungPanel"),
+      wartungTableTitle: document.getElementById("wartungTableTitle"),
+      openNewWartungBtn: document.getElementById("openNewWartungBtn"),
+      terminePanel: document.getElementById("terminePanel"),
+      openNewTerminBtn: document.getElementById("openNewTerminBtn"),
+      termineTable: document.getElementById("termineTable"),
+      termineTableBody: document.getElementById("termineTableBody"),
+      terminModal: document.getElementById("terminModal"),
+      closeTerminModalBtn: document.getElementById("closeTerminModalBtn"),
+      cancelTerminModalBtn: document.getElementById("cancelTerminModalBtn"),
+      terminForm: document.getElementById("terminForm"),
+      terminFormTitle: document.getElementById("terminFormTitle"),
+      terminId: document.getElementById("terminId"),
+      terminTitel: document.getElementById("terminTitel"),
+      terminDatum: document.getElementById("terminDatum"),
+      terminZustaendig: document.getElementById("terminZustaendig"),
+      terminNotizen: document.getElementById("terminNotizen"),
+      terminSaveBtn: document.getElementById("terminSaveBtn"),
+      g26Modal: document.getElementById("g26Modal"),
+      closeG26ModalBtn: document.getElementById("closeG26ModalBtn"),
+      cancelG26ModalBtn: document.getElementById("cancelG26ModalBtn"),
+      g26Form: document.getElementById("g26Form"),
+      g26FormTitle: document.getElementById("g26FormTitle"),
+      g26MemberRequirementHint: document.getElementById("g26MemberRequirementHint"),
+      g26Id: document.getElementById("g26Id"),
+      g26NameGroup: document.getElementById("g26NameGroup"),
+      g26Name: document.getElementById("g26Name"),
+      g26Email: document.getElementById("g26Email"),
+      g26UntersuchungDatum: document.getElementById("g26UntersuchungDatum"),
+      g26Geburtsdatum: document.getElementById("g26Geburtsdatum"),
+      g26FileLabel: document.getElementById("g26FileLabel"),
+      g26File: document.getElementById("g26File"),
+      g26Notizen: document.getElementById("g26Notizen"),
+      g26ModalMsg: document.getElementById("g26ModalMsg"),
+      g26SaveBtn: document.getElementById("g26SaveBtn"),
+      g26Table: document.getElementById("g26Table"),
+      g26TableBody: document.getElementById("g26TableBody"),
+      wartungModal: document.getElementById("wartungModal"),
+      closeWartungModalBtn: document.getElementById("closeWartungModalBtn"),
+      cancelWartungModalBtn: document.getElementById("cancelWartungModalBtn"),
+      openForwardModalBtn: document.getElementById("openForwardModalBtn"),
+      sendToVgBtn: document.getElementById("sendToVgBtn"),
+      wartungForm: document.getElementById("wartungForm"),
+      wartungFormTitle: document.getElementById("wartungFormTitle"),
+      wartungId: document.getElementById("wartungId"),
+      wartungAuftragInfo: document.getElementById("wartungAuftragInfo"),
+      wartungGeraetGroup: document.getElementById("wartungGeraetGroup"),
+      wartungGeraet: document.getElementById("wartungGeraet"),
+      wartungArtGroup: document.getElementById("wartungArtGroup"),
+      wartungArt: document.getElementById("wartungArt"),
+      wartungLetztePruefungLabel: document.getElementById("wartungLetztePruefungLabel"),
+      wartungLetztePruefung: document.getElementById("wartungLetztePruefung"),
+      wartungIntervallGroup: document.getElementById("wartungIntervallGroup"),
+      wartungIntervall: document.getElementById("wartungIntervall"),
+      wartungFile: document.getElementById("wartungFile"),
+      wartungAnleitungBox: document.getElementById("wartungAnleitungBox"),
+      wartungAnleitungUploadRow: document.getElementById("wartungAnleitungUploadRow"),
+      wartungAnleitungFile: document.getElementById("wartungAnleitungFile"),
+      wartungAnleitungLink: document.getElementById("wartungAnleitungLink"),
+      wartungAktuelleAnleitung: document.getElementById("wartungAktuelleAnleitung"),
+      wartungDauerNotizenGroup: document.getElementById("wartungDauerNotizenGroup"),
+      wartungNotizen: document.getElementById("wartungNotizen"),
+      wartungTemporaereNotizGroup: document.getElementById("wartungTemporaereNotizGroup"),
+      wartungTemporaereNotiz: document.getElementById("wartungTemporaereNotiz"),
+      wartungAnVgGroup: document.getElementById("wartungAnVgGroup"),
+      wartungAnVgMelden: document.getElementById("wartungAnVgMelden"),
+      wartungSaveBtn: document.getElementById("wartungSaveBtn"),
+      weiterleitungModal: document.getElementById("weiterleitungModal"),
+      closeWeiterleitungBtn: document.getElementById("closeWeiterleitungBtn"),
+      cancelWeiterleitungBtn: document.getElementById("cancelWeiterleitungBtn"),
+      weiterleitungForm: document.getElementById("weiterleitungForm"),
+      forwardWartungId: document.getElementById("forwardWartungId"),
+      forwardEintragInfo: document.getElementById("forwardEintragInfo"),
+      forwardPerson: document.getElementById("forwardPerson"),
+      personenDatalist: document.getElementById("personenDatalist"),
+      forwardEmail: document.getElementById("forwardEmail"),
+      forwardErledigenBis: document.getElementById("forwardErledigenBis"),
+      forwardHinweis: document.getElementById("forwardHinweis"),
+      forwardSubmitBtn: document.getElementById("forwardSubmitBtn"),
+      wartungTable: document.getElementById("wartungTable"),
+      wartungTableBody: document.getElementById("wartungTableBody")
+    };
+
+    function showMsg(targetEl, text, type = "info") {
+      targetEl.textContent = text;
+      targetEl.className = `msg ${type}`;
+    }
+
+    function clearMsg(targetEl) {
+      targetEl.textContent = "";
+      targetEl.className = "msg";
+    }
+
+    function anzeigenName(rohName) {
+      const clean = String(rohName || "").replace(/\s+/g, " ").trim();
+      if (!clean) return "";
+      if (clean.toLowerCase() === "wehrführung") return "Wehrführung";
+      return clean;
+    }
+
+    function nachnameSortKey(anzeigeName, sortName) {
+      const rawSort = String(sortName || "").replace(/\s+/g, " ").trim();
+      if (rawSort) {
+        if (rawSort.includes(",")) {
+          return String(rawSort.split(",")[0] || "").trim().toLowerCase();
+        }
+        return String(rawSort.split(" ")[0] || "").trim().toLowerCase();
+      }
+
+      const disp = String(anzeigeName || "").replace(/\s+/g, " ").trim();
+      if (!disp) return "";
+      if (disp.toLowerCase() === "wehrführung") return "wehrführung";
+      const tokens = disp.split(" ");
+      return tokens[tokens.length - 1].toLowerCase();
+    }
+
+    function vorausfuellenAusUrl_() {
+      const mailAusUrl = (urlParams.get("email") || "").trim();
+      if (mailAusUrl && el.loginEmail) {
+        el.loginEmail.value = mailAusUrl;
+        el.loginEmail.dispatchEvent(new Event("input", { bubbles: true }));
+        el.loginEmail.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      if (urlWartungId && urlTaskToken && el.loginIntroHint) {
+        el.loginIntroHint.textContent =
+          "Auftrags-Link erkannt: Fordere deinen 6-stelligen Einmal-Code an, um den Wartungseintrag einzusehen und Prüfdatum, Prüfprotokoll sowie eine vorübergehende Notiz einzutragen.";
+      }
+      if (mailAusUrl && el.loginCode) {
+        el.loginCode.focus();
+      }
+    }
+
+    async function apiPost(payload) {
+      if (!SCRIPT_URL || SCRIPT_URL.startsWith("HIER_")) {
+        throw new Error("Bitte zuerst SCRIPT_URL in index.html eintragen.");
+      }
+      const res = await fetch(SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok || data.status === "error") {
+        throw new Error(data.message || "Anfrage fehlgeschlagen.");
+      }
+      return data;
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        if (!file) {
+          resolve(null);
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          const result = String(reader.result || "");
+          const commaIdx = result.indexOf(",");
+          resolve({
+            fileName: file.name,
+            mimeType: file.type || "application/octet-stream",
+            fileBase64: commaIdx >= 0 ? result.slice(commaIdx + 1) : result
+          });
+        };
+        reader.onerror = () => reject(new Error("Datei konnte nicht gelesen werden."));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function formatDateDE(isoStr) {
+      if (!isoStr) return "-";
+      const parts = String(isoStr).split("-");
+      if (parts.length === 3) return `${parts[2]}.${parts[1]}.${parts[0]}`;
+      return isoStr;
+    }
+
+    function normalizeIsoDateClient(val) {
+      if (!val) return "";
+      const str = String(val).trim();
+      const isoMatch = str.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (isoMatch) return str;
+      const deMatch = str.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
+      if (deMatch) {
+        return `${deMatch[3]}-${deMatch[2].padStart(2, "0")}-${deMatch[1].padStart(2, "0")}`;
+      }
+      return str;
+    }
+
+    function validateMemberG26Update_(entry) {
+      const isAdmin = state.auth && state.auth.role === "admin";
+      if (isAdmin) return { ok: true, message: "" };
+
+      const neuesDatum = normalizeIsoDateClient(el.g26UntersuchungDatum.value);
+      const altesDatum = normalizeIsoDateClient(entry && entry.letzteG26 ? entry.letzteG26 : "");
+      const hatDatei = Boolean(el.g26File && el.g26File.files && el.g26File.files.length > 0);
+      const datumGeaendert = Boolean(neuesDatum && neuesDatum !== altesDatum);
+
+      if (!datumGeaendert || !hatDatei) {
+        const fehlend = [];
+        if (!datumGeaendert) fehlend.push("ein neues Untersuchungsdatum eingetragen");
+        if (!hatDatei) fehlend.push("eine neue G26-Bescheinigung hochgeladen");
+        return {
+          ok: false,
+          message: `Aktualisierung nicht möglich: Bitte ${fehlend.join(" und ")} haben.`
+        };
+      }
+      return { ok: true, message: "" };
+    }
+
+    function dateToSortValue(isoStr) {
+      if (!isoStr) return null;
+      const parts = String(isoStr).split("-");
+      if (parts.length !== 3) return null;
+      const t = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])).getTime();
+      return Number.isNaN(t) ? null : t;
+    }
+
+    function diffTageBis(isoStr) {
+      if (!isoStr) return null;
+      const parts = String(isoStr).split("-");
+      if (parts.length !== 3) return null;
+      const ziel = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      const heute = new Date();
+      heute.setHours(0, 0, 0, 0);
+      ziel.setHours(0, 0, 0, 0);
+      return Math.round((ziel - heute) / (1000 * 60 * 60 * 24));
+    }
+
+    function statusBadge(isoStr, warnGrenze, badGrenze) {
+      const tage = diffTageBis(isoStr);
+      if (tage === null) return '<span class="badge warn">Kein Datum</span>';
+      if (tage < 0) return `<span class="badge bad">Abgelaufen (${Math.abs(tage)} T)</span>`;
+      if (tage <= badGrenze) return `<span class="badge bad">Fällig in ${tage} T</span>`;
+      if (tage <= warnGrenze) return `<span class="badge warn">In ${tage} T</span>`;
+      return `<span class="badge ok">Gültig (${tage} T)</span>`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function getSortFieldValue(tableType, row, key) {
+      if (tableType === "wartung") {
+        switch (key) {
+          case "geraetArt":
+            return `${row.geraet || ""} ${row.wartungsart || ""}`.trim().toLowerCase();
+          case "letztePruefung": {
+            const d = dateToSortValue(row.letztePruefung);
+            return d !== null ? d : `${row.letztePruefung || ""}_${Number(row.intervallMonate || 0)}`;
+          }
+          case "naechsteFaelligkeit":
+          case "faelligRest":
+            return dateToSortValue(row.naechsteFaelligkeit);
+          case "zustaendigePerson":
+            return nachnameSortKey(
+              anzeigenName(row.zustaendigePerson || "Wehrführung"),
+              row.zustaendigePersonSort
+            );
+          case "meldungen":
+            return [row.erinnert20T, row.gemeldet7T].filter(Boolean).join(" ").toLowerCase();
+          case "notizenAnleitung":
+            return `${row.notizen || ""} ${row.anleitungLink || ""}`.trim().toLowerCase();
+          default:
+            return String(row[key] ?? "").toLowerCase();
+        }
+      }
+
+      if (tableType === "termine") {
+        switch (key) {
+          case "faelligAm":
+          case "faelligRest":
+            return dateToSortValue(row.faelligAm);
+          case "zustaendig":
+            return nachnameSortKey(anzeigenName(row.zustaendig || "Wehrführung"), "");
+          default:
+            return String(row[key] ?? "").toLowerCase();
+        }
+      }
+
+      switch (key) {
+        case "name":
+          return `${nachnameSortKey(anzeigenName(row.name), row.sortName)} ${String(row.email || "").toLowerCase()}`.trim();
+        case "letzteG26": {
+          const d = dateToSortValue(row.letzteG26);
+          return d !== null ? d : `${row.letzteG26 || ""}_${Number(row.fristJahre || 3)}`;
+        }
+        case "ablaufG26":
+        case "ablaufRest":
+          return dateToSortValue(row[key]);
+        case "erinnerungen":
+          return [row.erinnert60T, row.gemeldet14T].filter(Boolean).join(" ").toLowerCase();
+        default:
+          return String(row[key] ?? "").toLowerCase();
+      }
+    }
+
+    function sortRows(tableType, rows) {
+      const cfg = state.sort[tableType] || { key: null, dir: "asc" };
+      if (!cfg.key) return rows.slice();
+      const factor = cfg.dir === "desc" ? -1 : 1;
+
+      return rows
+        .map((item, idx) => ({ item, idx }))
+        .sort((a, b) => {
+          const va = getSortFieldValue(tableType, a.item, cfg.key);
+          const vb = getSortFieldValue(tableType, b.item, cfg.key);
+
+          const aEmpty = va === null || va === undefined || va === "";
+          const bEmpty = vb === null || vb === undefined || vb === "";
+          if (aEmpty && bEmpty) return a.idx - b.idx;
+          if (aEmpty) return 1;
+          if (bEmpty) return -1;
+
+          if (typeof va === "number" && typeof vb === "number") {
+            if (va !== vb) return (va - vb) * factor;
+            return a.idx - b.idx;
+          }
+
+          const cmp = String(va).localeCompare(String(vb), "de", { numeric: true, sensitivity: "base" });
+          if (cmp !== 0) return cmp * factor;
+          return a.idx - b.idx;
+        })
+        .map((entry) => entry.item);
+    }
+
+    function initTableHeaders_() {
+      document.querySelectorAll("table.resizable-table").forEach((table) => {
+        const cols = table.querySelectorAll("colgroup col");
+        table.querySelectorAll("thead th").forEach((th, colIdx) => {
+          if (th.dataset.enhanced === "1") return;
+          th.dataset.enhanced = "1";
+
+          const originalText = th.textContent.trim();
+          th.textContent = "";
+
+          if (th.dataset.noSort === "true") {
+            const span = document.createElement("span");
+            span.className = "th-label-plain";
+            span.textContent = originalText;
+            th.appendChild(span);
+          } else {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "th-sort-btn";
+
+            const labelSpan = document.createElement("span");
+            labelSpan.textContent = originalText;
+
+            const indSpan = document.createElement("span");
+            indSpan.className = "sort-indicator";
+            indSpan.textContent = "⇅";
+
+            btn.appendChild(labelSpan);
+            btn.appendChild(indSpan);
+
+            btn.addEventListener("click", () => {
+              const tableType = th.dataset.sortTable;
+              const sortKey = th.dataset.sortKey;
+              if (!tableType || !sortKey) return;
+
+              const current = state.sort[tableType] || { key: sortKey, dir: "asc" };
+              const nextDir = current.key === sortKey && current.dir === "asc" ? "desc" : "asc";
+              state.sort[tableType] = { key: sortKey, dir: nextDir };
+
+              if (tableType === "wartung") {
+                renderWartungTable();
+              } else if (tableType === "g26") {
+                renderG26Table();
+              } else if (tableType === "termine") {
+                renderTermineTable();
+              }
+            });
+
+            th.appendChild(btn);
+          }
+
+          const resizer = document.createElement("span");
+          resizer.className = "col-resizer";
+          resizer.title = "Spaltenbreite anpassen";
+
+          resizer.addEventListener("mousedown", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+
+            const targetCol = cols[colIdx];
+            const startX = e.clientX;
+            const startWidth = targetCol
+              ? targetCol.getBoundingClientRect().width
+              : th.getBoundingClientRect().width;
+
+            document.body.classList.add("is-resizing-col");
+            resizer.classList.add("resizing");
+
+            const onMouseMove = (moveEvent) => {
+              const delta = moveEvent.clientX - startX;
+              const newWidth = Math.max(70, Math.round(startWidth + delta));
+              if (targetCol) {
+                targetCol.style.width = `${newWidth}px`;
+              } else {
+                th.style.width = `${newWidth}px`;
+              }
+            };
+
+            const onMouseUp = () => {
+              document.removeEventListener("mousemove", onMouseMove);
+              document.removeEventListener("mouseup", onMouseUp);
+              document.body.classList.remove("is-resizing-col");
+              resizer.classList.remove("resizing");
+            };
+
+            document.addEventListener("mousemove", onMouseMove);
+            document.addEventListener("mouseup", onMouseUp);
+          });
+
+          th.appendChild(resizer);
+        });
+      });
+    }
+
+    function updateSortIndicators_(table, tableType) {
+      const cfg = state.sort[tableType] || {};
+      table.querySelectorAll("thead th[data-sort-key]").forEach((th) => {
+        const ind = th.querySelector(".sort-indicator");
+        if (!ind) return;
+        if (th.dataset.sortKey === cfg.key) {
+          ind.textContent = cfg.dir === "asc" ? "▲" : "▼";
+          ind.style.opacity = "1";
+        } else {
+          ind.textContent = "⇅";
+          ind.style.opacity = "0.55";
+        }
+      });
+    }
+
+    function renderPersonenDatalist_() {
+      if (!el.personenDatalist) return;
+      const sortiertePersonen = (state.personenListe || []).slice().sort((a, b) => {
+        const ka = nachnameSortKey(anzeigenName(a.name), "");
+        const kb = nachnameSortKey(anzeigenName(b.name), "");
+        const cmp = ka.localeCompare(kb, "de", { sensitivity: "base" });
+        if (cmp !== 0) return cmp;
+        return anzeigenName(a.name).localeCompare(anzeigenName(b.name), "de", { sensitivity: "base" });
+      });
+
+      el.personenDatalist.innerHTML = sortiertePersonen
+        .map((p) => `<option value="${escapeHtml(anzeigenName(p.name))}"></option>`)
+        .join("");
+    }
+
+    function syncMailFuerPerson_() {
+      const raw = String(el.forwardPerson.value || "").replace(/\s+/g, " ").trim();
+      const eingegeben = anzeigenName(raw).replace(/\s+/g, " ").trim().toLowerCase();
+      if (!eingegeben) {
+        el.forwardEmail.value = "";
+        return;
+      }
+
+      const liste = state.personenListe || [];
+      let treffer = liste.find(
+        (p) => anzeigenName(p.name || "").replace(/\s+/g, " ").trim().toLowerCase() === eingegeben
+      );
+
+      if (!treffer) {
+        const rawLower = raw.toLowerCase();
+        treffer = liste.find(
+          (p) => String(p.name || "").replace(/\s+/g, " ").trim().toLowerCase() === rawLower
+        );
+      }
+
+      if (!treffer && raw.includes("@")) {
+        treffer = liste.find((p) => String(p.email || "").toLowerCase().includes(raw.toLowerCase()));
+      }
+
+      el.forwardEmail.value = treffer && treffer.email ? String(treffer.email).trim() : "";
+    }
+
+    function syncSendToVgVisibility_() {
+      const isAdmin = Boolean(state.auth && state.auth.role === "admin");
+      const hasId = Boolean(el.wartungId.value.trim());
+      const checked = Boolean(el.wartungAnVgMelden.checked);
+      el.sendToVgBtn.classList.toggle("hidden", !(isAdmin && hasId && checked));
+    }
+
+    function setTab(tab) {
+      el.g26Panel.classList.toggle("hidden", tab !== "g26");
+      el.wartungPanel.classList.toggle("hidden", tab !== "wartung");
+      el.terminePanel.classList.toggle("hidden", tab !== "termine");
+
+      el.tabG26Btn.className = tab === "g26" ? "btn-primary" : "btn-secondary";
+      el.tabWartungBtn.className = tab === "wartung" ? "btn-primary" : "btn-secondary";
+      el.tabTermineBtn.className = tab === "termine" ? "btn-primary" : "btn-secondary";
+    }
+
+    function openG26Modal(entry) {
+      const isAdmin = state.auth && state.auth.role === "admin";
+      state.activeG26Entry = entry || null;
+      clearMsg(el.g26ModalMsg);
+
+      el.g26NameGroup.classList.toggle("hidden", !isAdmin && !entry);
+      el.g26MemberRequirementHint.classList.toggle("hidden", isAdmin);
+      el.g26FileLabel.textContent = isAdmin
+        ? "Bescheinigung hochladen (PDF/Bild, optional)"
+        : "Neue Bescheinigung hochladen (PDF/Bild, Pflicht)";
+      el.g26File.required = !isAdmin;
+
+      if (entry) {
+        const nameText = anzeigenName(entry.name);
+        el.g26FormTitle.textContent = isAdmin
+          ? `G26 bearbeiten: ${nameText}`
+          : "Meinen G26-Eintrag aktualisieren";
+        el.g26Id.value = entry.id || "";
+        el.g26Name.value = nameText;
+        el.g26Email.value = entry.email || "";
+        el.g26UntersuchungDatum.value = entry.letzteG26 || "";
+        el.g26Geburtsdatum.value = "";
+        el.g26Notizen.value = entry.notizen || "";
+        el.g26File.value = "";
+      } else {
+        el.g26FormTitle.textContent = "Neues Mitglied / G26 anlegen";
+        el.g26Id.value = "";
+        el.g26Name.value = "";
+        el.g26Email.value = "";
+        el.g26UntersuchungDatum.value = "";
+        el.g26Geburtsdatum.value = "";
+        el.g26Notizen.value = "";
+        el.g26File.value = "";
+      }
+
+      el.g26Modal.classList.remove("hidden");
+    }
+
+    function closeG26Modal() {
+      clearMsg(el.g26ModalMsg);
+      el.g26Modal.classList.add("hidden");
+    }
+
+    function openWartungModal(entry) {
+      const isAdmin = state.auth && state.auth.role === "admin";
+      const isTaskAssignee = state.auth && state.auth.role === "task_assignee";
+      state.activeWartungEntry = entry || null;
+
+      el.wartungGeraetGroup.classList.remove("hidden");
+      el.wartungArtGroup.classList.remove("hidden");
+      el.wartungIntervallGroup.classList.remove("hidden");
+      el.wartungAnleitungBox.classList.remove("hidden");
+      el.wartungAnleitungUploadRow.classList.toggle("hidden", isTaskAssignee);
+      el.wartungDauerNotizenGroup.classList.toggle("hidden", isTaskAssignee);
+      el.wartungTemporaereNotizGroup.classList.toggle("hidden", !isTaskAssignee);
+      el.wartungAnVgGroup.classList.toggle("hidden", !isAdmin);
+      el.openForwardModalBtn.classList.toggle("hidden", !(isAdmin && entry && entry.id));
+
+      el.wartungGeraet.readOnly = !isAdmin;
+      el.wartungArt.readOnly = !isAdmin;
+      el.wartungIntervall.readOnly = !isAdmin;
+      el.wartungNotizen.readOnly = !isAdmin;
+
+      el.wartungLetztePruefungLabel.textContent = isTaskAssignee
+        ? "Datum der neuen durchgeführten Prüfung"
+        : "Letzte Prüfung";
+
+      if (isTaskAssignee && entry) {
+        el.wartungAuftragInfo.classList.remove("hidden");
+        el.wartungAuftragInfo.textContent =
+          `Leseansicht aller Daten aktiv · Nächste Fälligkeit: ${formatDateDE(entry.naechsteFaelligkeit)}`;
+      } else {
+        el.wartungAuftragInfo.classList.add("hidden");
+        el.wartungAuftragInfo.textContent = "";
+      }
+
+      if (entry) {
+        el.wartungFormTitle.textContent = isAdmin
+          ? `Wartung bearbeiten: ${entry.geraet}`
+          : `Wartungsauftrag erledigen: ${entry.geraet}`;
+        el.wartungId.value = entry.id || "";
+        el.wartungGeraet.value = entry.geraet || "";
+        el.wartungArt.value = entry.wartungsart || "";
+        el.wartungLetztePruefung.value = entry.letztePruefung || "";
+        el.wartungIntervall.value = entry.intervallMonate || 24;
+        el.wartungNotizen.value = entry.notizen || "";
+        el.wartungTemporaereNotiz.value = "";
+        el.wartungAnVgMelden.checked = Boolean(entry.anVgMelden);
+        el.wartungAnleitungLink.value = entry.anleitungLink || "";
+        el.wartungAnleitungLink.readOnly = !isAdmin;
+        el.wartungFile.value = "";
+        el.wartungAnleitungFile.value = "";
+        el.wartungAktuelleAnleitung.innerHTML = entry.anleitungLink
+          ? `Anleitung / Dokument: <a href="${escapeHtml(entry.anleitungLink)}" target="_blank" rel="noopener">Anleitung öffnen</a>`
+          : "Keine Anleitung hinterlegt.";
+      } else {
+        el.wartungFormTitle.textContent = "Wartungseintrag anlegen";
+        el.wartungId.value = "";
+        el.wartungGeraet.value = "";
+        el.wartungArt.value = "";
+        el.wartungLetztePruefung.value = "";
+        el.wartungIntervall.value = 24;
+        el.wartungNotizen.value = "";
+        el.wartungTemporaereNotiz.value = "";
+        el.wartungAnVgMelden.checked = false;
+        el.wartungAnleitungLink.value = "";
+        el.wartungAnleitungLink.readOnly = false;
+        el.wartungFile.value = "";
+        el.wartungAnleitungFile.value = "";
+        el.wartungAktuelleAnleitung.textContent = "";
+      }
+
+      syncSendToVgVisibility_();
+      el.wartungModal.classList.remove("hidden");
+    }
+
+    function closeWartungModal() {
+      el.wartungModal.classList.add("hidden");
+    }
+
+    function openTerminModal(entry) {
+      renderPersonenDatalist_();
+      if (entry) {
+        el.terminFormTitle.textContent = `Termin / Frist bearbeiten: ${entry.titel}`;
+        el.terminId.value = entry.id || "";
+        el.terminTitel.value = entry.titel || "";
+        el.terminDatum.value = entry.faelligAm || "";
+        el.terminZustaendig.value = anzeigenName(entry.zustaendig || "");
+        el.terminNotizen.value = entry.notizen || "";
+      } else {
+        el.terminFormTitle.textContent = "Termin / Frist anlegen";
+        el.terminId.value = "";
+        el.terminTitel.value = "";
+        el.terminDatum.value = "";
+        el.terminZustaendig.value = "Wehrführung";
+        el.terminNotizen.value = "";
+      }
+      el.terminModal.classList.remove("hidden");
+    }
+
+    function closeTerminModal() {
+      el.terminModal.classList.add("hidden");
+    }
+
+    function openWeiterleitungModal(entry) {
+      if (!entry || !entry.id) return;
+      renderPersonenDatalist_();
+      el.forwardWartungId.value = entry.id;
+      el.forwardEintragInfo.textContent = `Datensatz: ${entry.geraet} – ${entry.wartungsart} (Fällig: ${formatDateDE(entry.naechsteFaelligkeit)})`;
+      el.forwardPerson.value = anzeigenName(entry.zustaendigePerson || "");
+      el.forwardEmail.value = entry.zustaendigEmail || "";
+      if (el.forwardPerson.value) {
+        syncMailFuerPerson_();
+      }
+      if (el.forwardErledigenBis) {
+        el.forwardErledigenBis.value = entry.naechsteFaelligkeit || "";
+      }
+      el.forwardHinweis.value = "";
+      el.weiterleitungModal.classList.remove("hidden");
+    }
+
+    function closeWeiterleitungModal() {
+      el.weiterleitungModal.classList.add("hidden");
+    }
+
+    function renderG26Table() {
+      const isAdmin = state.auth && state.auth.role === "admin";
+      el.openNewG26Btn.classList.toggle("hidden", !isAdmin);
+      el.openMemberG26Btn.classList.toggle("hidden", isAdmin || !state.daten || !state.daten[0]);
+
+      updateSortIndicators_(el.g26Table, "g26");
+
+      if (!state.daten || state.daten.length === 0) {
+        el.g26TableBody.innerHTML = '<tr><td colspan="8">Keine Datensätze vorhanden.</td></tr>';
+        return;
+      }
+
+      const sortedDaten = sortRows("g26", state.daten);
+
+      el.g26TableBody.innerHTML = sortedDaten
+        .map((row) => {
+          const nameText = anzeigenName(row.name);
+          const emailHtml = row.email
+            ? `<div style="margin-top:2px;">${escapeHtml(row.email)}</div>`
+            : "";
+          const fristText = `${escapeHtml(String(row.fristJahre || 3))} J.`;
+          const linkHtml = row.befundLink
+            ? `<a href="${escapeHtml(row.befundLink)}" target="_blank" rel="noopener">Öffnen</a>`
+            : "-";
+          const erinnerungHtml = [row.erinnert60T, row.gemeldet14T].filter(Boolean).join(" · ") || "-";
+
+          return `
+            <tr>
+              <td>
+                <strong>${escapeHtml(nameText)}</strong>
+                ${emailHtml}
+              </td>
+              <td>
+                <div>${formatDateDE(row.letzteG26)}</div>
+                <div style="margin-top:2px; color: var(--muted);">${fristText}</div>
+              </td>
+              <td><strong>${formatDateDE(row.ablaufG26)}</strong></td>
+              <td>${statusBadge(row.ablaufG26, 60, 14)}</td>
+              <td>${linkHtml}</td>
+              <td>${escapeHtml(erinnerungHtml)}</td>
+              <td>${escapeHtml(row.notizen)}</td>
+              <td><button type="button" class="btn-secondary" data-g26-id="${escapeHtml(row.id)}">Bearbeiten</button></td>
+            </tr>
+          `;
+        })
+        .join("");
+
+      el.g26TableBody.querySelectorAll("[data-g26-id]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetId = btn.getAttribute("data-g26-id");
+          const entry = state.daten.find((item) => item.id === targetId) || null;
+          openG26Modal(entry);
+        });
+      });
+    }
+
+    function renderWartungTable() {
+      const isAdmin = state.auth && state.auth.role === "admin";
+      el.openNewWartungBtn.classList.toggle("hidden", !isAdmin);
+      el.wartungTableTitle.textContent = isAdmin
+        ? "Gerätewartung – Übersicht"
+        : "Zugewiesener Wartungsauftrag";
+
+      updateSortIndicators_(el.wartungTable, "wartung");
+
+      if (!state.wartungDaten || state.wartungDaten.length === 0) {
+        el.wartungTableBody.innerHTML = '<tr><td colspan="8">Keine Wartungseinträge vorhanden.</td></tr>';
+        return;
+      }
+
+      const sortedWartung = sortRows("wartung", state.wartungDaten);
+
+      el.wartungTableBody.innerHTML = sortedWartung
+        .map((row) => {
+          const zustaendig = anzeigenName(String(row.zustaendigePerson || "").trim()) || "Wehrführung";
+          const meldungen = [row.erinnert20T, row.gemeldet7T].filter(Boolean).join(" · ") || "-";
+          const anleitungHtml = row.anleitungLink
+            ? `<div style="margin-top:4px;"><a href="${escapeHtml(row.anleitungLink)}" target="_blank" rel="noopener">Anleitung öffnen</a></div>`
+            : "";
+
+          return `
+            <tr>
+              <td>
+                <strong>${escapeHtml(row.geraet)}</strong>
+                <div style="margin-top:2px;">${escapeHtml(row.wartungsart)}</div>
+              </td>
+              <td>
+                <div>${formatDateDE(row.letztePruefung)}</div>
+                <div style="margin-top:2px; color: var(--muted);">${escapeHtml(String(row.intervallMonate))} Mon.</div>
+              </td>
+              <td><strong>${formatDateDE(row.naechsteFaelligkeit)}</strong></td>
+              <td>${statusBadge(row.naechsteFaelligkeit, 30, 10)}</td>
+              <td>${escapeHtml(zustaendig)}</td>
+              <td>${escapeHtml(meldungen)}</td>
+              <td>${escapeHtml(row.notizen)}${anleitungHtml}</td>
+              <td><button type="button" class="btn-secondary" data-w-id="${escapeHtml(row.id)}">Bearbeiten</button></td>
+            </tr>
+          `;
+        })
+        .join("");
+
+      el.wartungTableBody.querySelectorAll("[data-w-id]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetId = btn.getAttribute("data-w-id");
+          const entry = state.wartungDaten.find((item) => item.id === targetId) || null;
+          openWartungModal(entry);
+        });
+      });
+    }
+
+    function renderTermineTable() {
+      const isAdmin = state.auth && state.auth.role === "admin";
+      el.openNewTerminBtn.classList.toggle("hidden", !isAdmin);
+      updateSortIndicators_(el.termineTable, "termine");
+
+      if (!state.termineDaten || state.termineDaten.length === 0) {
+        el.termineTableBody.innerHTML = '<tr><td colspan="6">Keine sonstigen Termine oder Fristen vorhanden.</td></tr>';
+        return;
+      }
+
+      const sortedTermine = sortRows("termine", state.termineDaten);
+
+      el.termineTableBody.innerHTML = sortedTermine
+        .map((row) => {
+          const zustaendig = anzeigenName(String(row.zustaendig || "").trim()) || "Wehrführung";
+          return `
+            <tr>
+              <td><strong>${escapeHtml(row.titel)}</strong></td>
+              <td><strong>${formatDateDE(row.faelligAm)}</strong></td>
+              <td>${statusBadge(row.faelligAm, 30, 10)}</td>
+              <td>${escapeHtml(zustaendig)}</td>
+              <td>${escapeHtml(row.notizen)}</td>
+              <td><button type="button" class="btn-secondary" data-t-id="${escapeHtml(row.id)}">Bearbeiten</button></td>
+            </tr>
+          `;
+        })
+        .join("");
+
+      el.termineTableBody.querySelectorAll("[data-t-id]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetId = btn.getAttribute("data-t-id");
+          const entry = state.termineDaten.find((item) => item.id === targetId) || null;
+          openTerminModal(entry);
+        });
+      });
+    }
+
+    function renderLoggedInView() {
+      clearMsg(el.authMsg);
+      clearMsg(el.dashMsg);
+      closeG26Modal();
+      closeWartungModal();
+      closeTerminModal();
+      closeWeiterleitungModal();
+      el.loginCard.classList.add("hidden");
+      el.dashboardSection.classList.remove("hidden");
+      el.logoutBtn.classList.remove("hidden");
+      el.userInfo.classList.remove("hidden");
+
+      const role = state.auth.role;
+      const isAdmin = role === "admin";
+      const isTaskAssignee = role === "task_assignee";
+
+      el.userInfo.textContent = `${anzeigenName(state.auth.name)} (${
+        isAdmin ? "Wehrführung" : isTaskAssignee ? "Wartungsauftrag" : "Mitglied"
+      })`;
+      el.adminTabs.classList.toggle("hidden", !isAdmin);
+      renderPersonenDatalist_();
+
+      if (isTaskAssignee) {
+        el.g26Panel.classList.add("hidden");
+        el.terminePanel.classList.add("hidden");
+        el.wartungPanel.classList.remove("hidden");
+        renderWartungTable();
+        if (state.wartungDaten[0]) {
+          openWartungModal(state.wartungDaten[0]);
+        }
+        return;
+      }
+
+      renderG26Table();
+
+      if (isAdmin) {
+        renderWartungTable();
+        renderTermineTable();
+        setTab("g26");
+      } else {
+        el.wartungPanel.classList.add("hidden");
+        el.terminePanel.classList.add("hidden");
+        el.g26Panel.classList.remove("hidden");
+      }
+    }
+
+    el.requestCodeBtn.addEventListener("click", async () => {
+      const email = el.loginEmail.value.trim();
+      if (!email) {
+        showMsg(el.authMsg, "Bitte zuerst eine E-Mail-Adresse eingeben.", "err");
+        return;
+      }
+      el.requestCodeBtn.disabled = true;
+      try {
+        const res = await apiPost({
+          action: "requestCode",
+          email,
+          wartungId: urlWartungId,
+          taskToken: urlTaskToken
+        });
+        showMsg(el.authMsg, res.message, "info");
+      } catch (err) {
+        showMsg(el.authMsg, err.message, "err");
+      } finally {
+        el.requestCodeBtn.disabled = false;
+      }
+    });
+
+    el.loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const authEmail = el.loginEmail.value.trim();
+      const authCode = el.loginCode.value.trim();
+      if (!authEmail || !authCode) {
+        showMsg(el.authMsg, "Bitte E-Mail-Adresse und 6-stelligen Code eingeben.", "err");
+        return;
+      }
+      el.loginSubmitBtn.disabled = true;
+      try {
+        const res = await apiPost({
+          action: "login",
+          authEmail,
+          authCode,
+          wartungId: urlWartungId,
+          taskToken: urlTaskToken
+        });
+        state.authEmail = authEmail;
+        state.authCode = authCode;
+        state.auth = res.auth;
+        state.daten = res.daten || [];
+        state.wartungDaten = res.wartungDaten || [];
+        state.termineDaten = res.termineDaten || [];
+        state.personenListe = res.personenListe || [];
+        renderLoggedInView();
+      } catch (err) {
+        showMsg(el.authMsg, err.message, "err");
+      } finally {
+        el.loginSubmitBtn.disabled = false;
+      }
+    });
+
+    el.logoutBtn.addEventListener("click", () => {
+      state.authEmail = "";
+      state.authCode = "";
+      state.auth = null;
+      state.daten = [];
+      state.wartungDaten = [];
+      state.termineDaten = [];
+      state.personenListe = [];
+      state.activeWartungEntry = null;
+      state.activeG26Entry = null;
+      el.loginCode.value = "";
+      closeG26Modal();
+      closeWartungModal();
+      closeTerminModal();
+      closeWeiterleitungModal();
+      el.dashboardSection.classList.add("hidden");
+      el.logoutBtn.classList.add("hidden");
+      el.userInfo.classList.add("hidden");
+      el.loginCard.classList.remove("hidden");
+      clearMsg(el.authMsg);
+    });
+
+    el.forwardPerson.addEventListener("input", syncMailFuerPerson_);
+    el.forwardPerson.addEventListener("change", syncMailFuerPerson_);
+    el.wartungAnVgMelden.addEventListener("change", syncSendToVgVisibility_);
+
+    el.tabG26Btn.addEventListener("click", () => setTab("g26"));
+    el.tabWartungBtn.addEventListener("click", () => setTab("wartung"));
+    el.tabTermineBtn.addEventListener("click", () => setTab("termine"));
+
+    el.openNewG26Btn.addEventListener("click", () => openG26Modal(null));
+    el.openMemberG26Btn.addEventListener("click", () => openG26Modal(state.daten[0] || null));
+    el.closeG26ModalBtn.addEventListener("click", closeG26Modal);
+    el.cancelG26ModalBtn.addEventListener("click", closeG26Modal);
+
+    el.openNewWartungBtn.addEventListener("click", () => openWartungModal(null));
+    el.closeWartungModalBtn.addEventListener("click", closeWartungModal);
+    el.cancelWartungModalBtn.addEventListener("click", closeWartungModal);
+
+    el.openNewTerminBtn.addEventListener("click", () => openTerminModal(null));
+    el.closeTerminModalBtn.addEventListener("click", closeTerminModal);
+    el.cancelTerminModalBtn.addEventListener("click", closeTerminModal);
+
+    el.openForwardModalBtn.addEventListener("click", () => {
+      const aktuell =
+        state.wartungDaten.find((item) => item.id === el.wartungId.value.trim()) ||
+        state.activeWartungEntry;
+      openWeiterleitungModal(aktuell);
+    });
+
+    el.sendToVgBtn.addEventListener("click", async () => {
+      const wartungId = el.wartungId.value.trim();
+      if (!wartungId) return;
+      el.sendToVgBtn.disabled = true;
+      clearMsg(el.dashMsg);
+
+      try {
+        const res = await apiPost({
+          action: "sendToVerwaltung",
+          authEmail: state.authEmail,
+          authCode: state.authCode,
+          id: wartungId
+        });
+        closeWartungModal();
+        showMsg(el.dashMsg, res.message || "An VG gesendet.", "ok");
+      } catch (err) {
+        showMsg(el.dashMsg, err.message, "err");
+      } finally {
+        el.sendToVgBtn.disabled = false;
+      }
+    });
+
+    el.closeWeiterleitungBtn.addEventListener("click", closeWeiterleitungModal);
+    el.cancelWeiterleitungBtn.addEventListener("click", closeWeiterleitungModal);
+
+    el.g26Modal.addEventListener("click", (e) => {
+      if (e.target === el.g26Modal) closeG26Modal();
+    });
+
+    el.wartungModal.addEventListener("click", (e) => {
+      if (e.target === el.wartungModal) closeWartungModal();
+    });
+
+    el.terminModal.addEventListener("click", (e) => {
+      if (e.target === el.terminModal) closeTerminModal();
+    });
+
+    el.weiterleitungModal.addEventListener("click", (e) => {
+      if (e.target === el.weiterleitungModal) closeWeiterleitungModal();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (!el.weiterleitungModal.classList.contains("hidden")) {
+          closeWeiterleitungModal();
+          return;
+        }
+        if (!el.terminModal.classList.contains("hidden")) {
+          closeTerminModal();
+          return;
+        }
+        if (!el.wartungModal.classList.contains("hidden")) {
+          closeWartungModal();
+          return;
+        }
+        if (!el.g26Modal.classList.contains("hidden")) {
+          closeG26Modal();
+        }
+      }
+    });
+
+    el.g26Form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearMsg(el.g26ModalMsg);
+      clearMsg(el.dashMsg);
+
+      const entry =
+        state.daten.find((item) => item.id === el.g26Id.value.trim()) || state.activeG26Entry;
+      const check = validateMemberG26Update_(entry);
+      if (!check.ok) {
+        showMsg(el.g26ModalMsg, check.message, "err");
+        return;
+      }
+
+      el.g26SaveBtn.disabled = true;
+
+      try {
+        const fileData = await fileToBase64(el.g26File.files[0]);
+        const payload = {
+          action: "saveG26",
+          authEmail: state.authEmail,
+          authCode: state.authCode,
+          id: el.g26Id.value.trim(),
+          name: el.g26Name.value.trim(),
+          email: el.g26Email.value.trim(),
+          untersuchungDatum: el.g26UntersuchungDatum.value,
+          geburtsdatum: el.g26Geburtsdatum.value,
+          notizen: el.g26Notizen.value,
+          ...(fileData || {})
+        };
+
+        const res = await apiPost(payload);
+        state.daten = res.daten || state.daten;
+        if (res.updatedEmail && state.auth.role === "member") {
+          state.authEmail = res.updatedEmail;
+          state.auth.email = res.updatedEmail;
+        }
+        renderG26Table();
+        closeG26Modal();
+        showMsg(
+          el.dashMsg,
+          `G26 gespeichert. Neues Ablaufdatum: ${formatDateDE(res.ablaufG26)} (${res.fristJahre} J. Frist).`,
+          "ok"
+        );
+      } catch (err) {
+        showMsg(el.g26ModalMsg, err.message, "err");
+      } finally {
+        el.g26SaveBtn.disabled = false;
+      }
+    });
+
+    el.wartungForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      el.wartungSaveBtn.disabled = true;
+      clearMsg(el.dashMsg);
+
+      try {
+        const isTaskAssignee = state.auth && state.auth.role === "task_assignee";
+        const fileData = await fileToBase64(el.wartungFile.files[0]);
+        const anleitungFileRaw = isTaskAssignee ? null : await fileToBase64(el.wartungAnleitungFile.files[0]);
+        const anleitungPayload = anleitungFileRaw
+          ? {
+              anleitungFileName: anleitungFileRaw.fileName,
+              anleitungMimeType: anleitungFileRaw.mimeType,
+              anleitungFileBase64: anleitungFileRaw.fileBase64
+            }
+          : {};
+
+        const tempNotiz = isTaskAssignee ? el.wartungTemporaereNotiz.value.trim() : "";
+        const payload = {
+          action: "saveWartung",
+          authEmail: state.authEmail,
+          authCode: state.authCode,
+          wartungId: isTaskAssignee ? state.auth.wartungId : el.wartungId.value.trim(),
+          taskToken: isTaskAssignee ? state.auth.taskToken : "",
+          id: el.wartungId.value.trim(),
+          geraet: el.wartungGeraet.value.trim(),
+          wartungsart: el.wartungArt.value.trim(),
+          letztePruefung: el.wartungLetztePruefung.value,
+          intervallMonate: Number(el.wartungIntervall.value || 24),
+          anleitungLink: isTaskAssignee ? undefined : el.wartungAnleitungLink.value.trim(),
+          notizen: isTaskAssignee ? undefined : el.wartungNotizen.value,
+          anVgMelden: isTaskAssignee ? undefined : el.wartungAnVgMelden.checked,
+          temporaereNotiz: tempNotiz,
+          ...(fileData || {}),
+          ...anleitungPayload
+        };
+
+        const res = await apiPost(payload);
+        state.wartungDaten = res.wartungDaten || state.wartungDaten;
+        renderWartungTable();
+        closeWartungModal();
+
+        let statusText = `Wartung gespeichert. Nächste Fälligkeit: ${formatDateDE(res.naechsteFaelligkeit)}.`;
+        if (state.auth && state.auth.role === "admin" && tempNotiz) {
+          statusText += `\nHinweis aus Rückmeldung: ${tempNotiz}`;
+        }
+        showMsg(el.dashMsg, statusText, "ok");
+      } catch (err) {
+        showMsg(el.dashMsg, err.message, "err");
+      } finally {
+        el.wartungSaveBtn.disabled = false;
+      }
+    });
+
+    el.terminForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      el.terminSaveBtn.disabled = true;
+      clearMsg(el.dashMsg);
+
+      const eintrag = {
+        id: el.terminId.value.trim() || `TERM-${Date.now()}`,
+        titel: el.terminTitel.value.trim(),
+        faelligAm: el.terminDatum.value,
+        zustaendig: el.terminZustaendig.value.trim() || "Wehrführung",
+        notizen: el.terminNotizen.value.trim()
+      };
+
+      try {
+        const res = await apiPost({
+          action: "saveTermin",
+          authEmail: state.authEmail,
+          authCode: state.authCode,
+          ...eintrag
+        });
+        if (Array.isArray(res.termineDaten)) {
+          state.termineDaten = res.termineDaten;
+        } else {
+          const idx = state.termineDaten.findIndex((item) => item.id === eintrag.id);
+          if (idx >= 0) state.termineDaten[idx] = eintrag;
+          else state.termineDaten.push(eintrag);
+        }
+
+        renderTermineTable();
+        closeTerminModal();
+        showMsg(el.dashMsg, `Termin / Frist "${eintrag.titel}" gespeichert.`, "ok");
+      } catch (err) {
+        showMsg(el.dashMsg, err.message, "err");
+      } finally {
+        el.terminSaveBtn.disabled = false;
+      }
+    });
+
+    el.weiterleitungForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      el.forwardSubmitBtn.disabled = true;
+      clearMsg(el.dashMsg);
+
+      try {
+        const payload = {
+          action: "forwardWartung",
+          authEmail: state.authEmail,
+          authCode: state.authCode,
+          id: el.forwardWartungId.value.trim(),
+          zustaendigePerson: el.forwardPerson.value.trim(),
+          zustaendigEmail: el.forwardEmail.value.trim(),
+          erledigenBis: el.forwardErledigenBis ? el.forwardErledigenBis.value : "",
+          auftragHinweis: el.forwardHinweis.value.trim()
+        };
+
+        const res = await apiPost(payload);
+        state.wartungDaten = res.wartungDaten || state.wartungDaten;
+        renderWartungTable();
+        closeWeiterleitungModal();
+        closeWartungModal();
+        showMsg(el.dashMsg, res.message || "Wartungsauftrag weitergeleitet.", "ok");
+      } catch (err) {
+        showMsg(el.dashMsg, err.message, "err");
+      } finally {
+        el.forwardSubmitBtn.disabled = false;
+      }
+    });
+
+    window.addEventListener("DOMContentLoaded", () => {
+      initTableHeaders_();
+      vorausfuellenAusUrl_();
+    });
+  </script>
+</body>
+</html>
