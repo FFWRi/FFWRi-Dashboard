@@ -383,6 +383,148 @@
       background: #eef2f6;
       color: var(--text);
     }
+
+    /* Mobile-Kartenansicht (nur auf Smartphones sichtbar) */
+    .mobile-cards {
+      display: none;
+    }
+
+    .m-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+    }
+
+    .m-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .m-card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .m-card-sub {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .m-card-rows {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 5px;
+      font-size: 0.88rem;
+      padding-top: 8px;
+      border-top: 1px solid #eef2f6;
+    }
+
+    .m-card-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .m-card-row span:first-child {
+      color: var(--muted);
+      flex: 0 0 auto;
+    }
+
+    .m-card-row span:last-child {
+      text-align: right;
+      word-break: break-word;
+    }
+
+    .m-card-notes {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid #eef2f6;
+      font-size: 0.86rem;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .m-card-actions {
+      margin-top: 10px;
+    }
+
+    .m-card-actions button {
+      width: 100%;
+    }
+
+    @media (max-width: 760px) {
+      header {
+        padding: 12px 14px;
+      }
+
+      header h1 {
+        font-size: 1.05rem;
+      }
+
+      .header-meta {
+        width: 100%;
+        justify-content: space-between;
+        font-size: 0.84rem;
+      }
+
+      .container {
+        margin: 12px auto;
+        padding: 0 10px 32px;
+      }
+
+      .card {
+        padding: 14px;
+        border-radius: 10px;
+      }
+
+      .tabs {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+      }
+
+      .tabs button {
+        padding: 9px 6px;
+        font-size: 0.8rem;
+      }
+
+      input, select, textarea {
+        font-size: 16px;
+      }
+
+      .btn-row button {
+        flex: 1 1 auto;
+      }
+
+      .table-wrap {
+        display: none;
+      }
+
+      .mobile-cards {
+        display: block;
+      }
+
+      .modal-backdrop {
+        padding: 8px;
+        align-items: flex-end;
+      }
+
+      .modal-dialog,
+      .modal-dialog.narrow {
+        max-width: 100%;
+        max-height: 92vh;
+        padding: 16px;
+        border-radius: 14px 14px 0 0;
+      }
+    }
   </style>
 </head>
 <body>
@@ -442,7 +584,7 @@
       <div id="adminTabs" class="tabs hidden">
         <button id="tabG26Btn" class="btn-primary" type="button">AGT G26</button>
         <button id="tabWartungBtn" class="btn-secondary" type="button">Gerätewartung</button>
-        <button id="tabTermineBtn" class="btn-secondary" type="button">Sonstige Termine / Fristen</button>
+        <button id="tabTermineBtn" class="btn-secondary" type="button">Termine / Fristen</button>
       </div>
 
       <div id="dashMsg" class="msg"></div>
@@ -485,6 +627,8 @@
               <tbody id="g26TableBody"></tbody>
             </table>
           </div>
+
+          <div id="g26MobileCards" class="mobile-cards"></div>
         </div>
       </div>
 
@@ -525,6 +669,8 @@
               <tbody id="wartungTableBody"></tbody>
             </table>
           </div>
+
+          <div id="wartungMobileCards" class="mobile-cards"></div>
         </div>
       </div>
 
@@ -561,6 +707,8 @@
               <tbody id="termineTableBody"></tbody>
             </table>
           </div>
+
+          <div id="termineMobileCards" class="mobile-cards"></div>
         </div>
       </div>
     </section>
@@ -845,13 +993,16 @@
       g26Panel: document.getElementById("g26Panel"),
       openNewG26Btn: document.getElementById("openNewG26Btn"),
       openMemberG26Btn: document.getElementById("openMemberG26Btn"),
+      g26MobileCards: document.getElementById("g26MobileCards"),
       wartungPanel: document.getElementById("wartungPanel"),
       wartungTableTitle: document.getElementById("wartungTableTitle"),
       openNewWartungBtn: document.getElementById("openNewWartungBtn"),
+      wartungMobileCards: document.getElementById("wartungMobileCards"),
       terminePanel: document.getElementById("terminePanel"),
       openNewTerminBtn: document.getElementById("openNewTerminBtn"),
       termineTable: document.getElementById("termineTable"),
       termineTableBody: document.getElementById("termineTableBody"),
+      termineMobileCards: document.getElementById("termineMobileCards"),
       terminModal: document.getElementById("terminModal"),
       closeTerminModalBtn: document.getElementById("closeTerminModalBtn"),
       cancelTerminModalBtn: document.getElementById("cancelTerminModalBtn"),
@@ -1515,6 +1666,7 @@
 
       if (!state.daten || state.daten.length === 0) {
         el.g26TableBody.innerHTML = '<tr><td colspan="8">Keine Datensätze vorhanden.</td></tr>';
+        el.g26MobileCards.innerHTML = '<div class="hint">Keine Datensätze vorhanden.</div>';
         return;
       }
 
@@ -1553,7 +1705,42 @@
         })
         .join("");
 
-      el.g26TableBody.querySelectorAll("[data-g26-id]").forEach((btn) => {
+      el.g26MobileCards.innerHTML = sortedDaten
+        .map((row) => {
+          const nameText = anzeigenName(row.name);
+          const linkHtml = row.befundLink
+            ? `<a href="${escapeHtml(row.befundLink)}" target="_blank" rel="noopener">Öffnen</a>`
+            : "-";
+          const erinnerungHtml = [row.erinnert60T, row.gemeldet14T].filter(Boolean).join(" · ") || "-";
+          const notesHtml = row.notizen
+            ? `<div class="m-card-notes"><strong>Notizen:</strong> ${escapeHtml(row.notizen)}</div>`
+            : "";
+
+          return `
+            <div class="m-card">
+              <div class="m-card-top">
+                <div>
+                  <div class="m-card-title">${escapeHtml(nameText)}</div>
+                  ${row.email ? `<div class="m-card-sub">${escapeHtml(row.email)}</div>` : ""}
+                </div>
+                ${statusBadge(row.ablaufG26, 60, 14)}
+              </div>
+              <div class="m-card-rows">
+                <div class="m-card-row"><span>Ablauf</span><strong>${formatDateDE(row.ablaufG26)}</strong></div>
+                <div class="m-card-row"><span>Letzte G26</span><span>${formatDateDE(row.letzteG26)} (${escapeHtml(String(row.fristJahre || 3))} J.)</span></div>
+                <div class="m-card-row"><span>Bescheinigung</span><span>${linkHtml}</span></div>
+                <div class="m-card-row"><span>Erinnerungen</span><span>${escapeHtml(erinnerungHtml)}</span></div>
+              </div>
+              ${notesHtml}
+              <div class="m-card-actions">
+                <button type="button" class="btn-secondary" data-g26-id="${escapeHtml(row.id)}">Bearbeiten</button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      document.querySelectorAll("[data-g26-id]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const targetId = btn.getAttribute("data-g26-id");
           const entry = state.daten.find((item) => item.id === targetId) || null;
@@ -1573,6 +1760,7 @@
 
       if (!state.wartungDaten || state.wartungDaten.length === 0) {
         el.wartungTableBody.innerHTML = '<tr><td colspan="8">Keine Wartungseinträge vorhanden.</td></tr>';
+        el.wartungMobileCards.innerHTML = '<div class="hint">Keine Wartungseinträge vorhanden.</div>';
         return;
       }
 
@@ -1607,7 +1795,42 @@
         })
         .join("");
 
-      el.wartungTableBody.querySelectorAll("[data-w-id]").forEach((btn) => {
+      el.wartungMobileCards.innerHTML = sortedWartung
+        .map((row) => {
+          const zustaendig = anzeigenName(String(row.zustaendigePerson || "").trim()) || "Wehrführung";
+          const meldungen = [row.erinnert20T, row.gemeldet7T].filter(Boolean).join(" · ") || "-";
+          const anleitungLink = row.anleitungLink
+            ? `<div style="margin-top:4px;"><a href="${escapeHtml(row.anleitungLink)}" target="_blank" rel="noopener">Anleitung öffnen</a></div>`
+            : "";
+          const notesHtml = (row.notizen || anleitungLink)
+            ? `<div class="m-card-notes">${escapeHtml(row.notizen)}${anleitungLink}</div>`
+            : "";
+
+          return `
+            <div class="m-card">
+              <div class="m-card-top">
+                <div>
+                  <div class="m-card-title">${escapeHtml(row.geraet)}</div>
+                  <div class="m-card-sub">${escapeHtml(row.wartungsart)}</div>
+                </div>
+                ${statusBadge(row.naechsteFaelligkeit, 30, 10)}
+              </div>
+              <div class="m-card-rows">
+                <div class="m-card-row"><span>Nächste Fälligkeit</span><strong>${formatDateDE(row.naechsteFaelligkeit)}</strong></div>
+                <div class="m-card-row"><span>Letzte Prüfung</span><span>${formatDateDE(row.letztePruefung)} (${escapeHtml(String(row.intervallMonate))} Mon.)</span></div>
+                <div class="m-card-row"><span>Zuständig</span><span>${escapeHtml(zustaendig)}</span></div>
+                <div class="m-card-row"><span>Meldungen</span><span>${escapeHtml(meldungen)}</span></div>
+              </div>
+              ${notesHtml}
+              <div class="m-card-actions">
+                <button type="button" class="btn-secondary" data-w-id="${escapeHtml(row.id)}">Bearbeiten</button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      document.querySelectorAll("[data-w-id]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const targetId = btn.getAttribute("data-w-id");
           const entry = state.wartungDaten.find((item) => item.id === targetId) || null;
@@ -1623,6 +1846,7 @@
 
       if (!state.termineDaten || state.termineDaten.length === 0) {
         el.termineTableBody.innerHTML = '<tr><td colspan="6">Keine sonstigen Termine oder Fristen vorhanden.</td></tr>';
+        el.termineMobileCards.innerHTML = '<div class="hint">Keine sonstigen Termine oder Fristen vorhanden.</div>';
         return;
       }
 
@@ -1644,7 +1868,33 @@
         })
         .join("");
 
-      el.termineTableBody.querySelectorAll("[data-t-id]").forEach((btn) => {
+      el.termineMobileCards.innerHTML = sortedTermine
+        .map((row) => {
+          const zustaendig = anzeigenName(String(row.zustaendig || "").trim()) || "Wehrführung";
+          const notesHtml = row.notizen
+            ? `<div class="m-card-notes"><strong>Notizen:</strong> ${escapeHtml(row.notizen)}</div>`
+            : "";
+
+          return `
+            <div class="m-card">
+              <div class="m-card-top">
+                <div class="m-card-title">${escapeHtml(row.titel)}</div>
+                ${statusBadge(row.faelligAm, 30, 10)}
+              </div>
+              <div class="m-card-rows">
+                <div class="m-card-row"><span>Fällig am</span><strong>${formatDateDE(row.faelligAm)}</strong></div>
+                <div class="m-card-row"><span>Zuständig</span><span>${escapeHtml(zustaendig)}</span></div>
+              </div>
+              ${notesHtml}
+              <div class="m-card-actions">
+                <button type="button" class="btn-secondary" data-t-id="${escapeHtml(row.id)}">Bearbeiten</button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      document.querySelectorAll("[data-t-id]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const targetId = btn.getAttribute("data-t-id");
           const entry = state.termineDaten.find((item) => item.id === targetId) || null;
